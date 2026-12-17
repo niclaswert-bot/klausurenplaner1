@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Klausurenplaner">
+  <meta name="theme-color" content="#2563eb">
+  <title>Klausurenplaner WS 26/27</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --primary-text: #1e40af;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --rest-bg: #fef3c7;
+      --rest-border: #fcd34d;
+      --rest-text: #92400e;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: #1e3a8a;
+      --primary-text: #bfdbfe;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --success: #4ade80;
+      --success-soft: #052e16;
+      --rest-bg: #451a03;
+      --rest-border: #b45309;
+      --rest-text: #fde68a;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-top: calc(16px + env(safe-area-inset-top));
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .app-title h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+    .app-title p { font-size: 0.85rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: fit-content;
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: var(--surface-2); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--text-muted); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-danger { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+    .btn-danger:hover { border-color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-icon { padding: 6px 8px; font-size: 0.85rem; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Cards & Section headers */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-header h2 { font-size: 1.15rem; font-weight: 700; }
+
+    .exam-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .exam-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border-left: 5px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .exam-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .exam-name { font-size: 1rem; font-weight: 700; }
+    .exam-short {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #fff;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .countdown-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      white-space: nowrap;
+    }
+    .countdown-badge.urgent { background: var(--danger-soft); color: var(--danger); }
+    .countdown-badge.done { background: var(--success-soft); color: var(--success); }
+    .exam-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .exam-aids {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+    }
+    .exam-aids.none-aids {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+      font-weight: 700;
+    }
+    .exam-aids strong { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; opacity: 0.85; }
+    .exam-progress-wrap { font-size: 0.78rem; color: var(--text-muted); }
+    .progress-bar {
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+    .exam-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: auto; }
+
+    /* Clipboard Bar */
+    .clipboard-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: var(--primary-text);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .clipboard-bar.show { display: flex; }
+    .clipboard-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .clipboard-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Calendar */
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .cal-nav { display: flex; align-items: center; gap: 8px; }
+    .cal-month-title { font-size: 1.15rem; font-weight: 800; min-width: 170px; text-align: center; }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; background: var(--surface); border: 1px solid var(--border); padding: 3px 8px; border-radius: 999px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .calendar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 8px 4px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .cal-cell {
+      min-height: 104px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.12s;
+      background: var(--surface);
+      min-width: 0;
+    }
+    .cal-cell:nth-child(7n) { border-right: none; }
+    .cal-cell:hover { background: var(--surface-2); }
+    .cal-cell.outside { opacity: 0.4; background: var(--surface-2); }
+    .cal-cell.is-rest { background: var(--rest-bg); }
+    .cal-cell.is-today { box-shadow: inset 0 0 0 2px var(--primary); }
+
+    .cal-cell-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .cal-day-num { font-size: 0.82rem; font-weight: 700; }
+    .cal-cell.is-today .cal-day-num {
+      background: var(--primary);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+    }
+    .cal-paste-btn {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+    .cal-paste-btn:hover { background: var(--primary-hover); }
+
+    .cal-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    .cal-pill.done { opacity: 0.55; text-decoration: line-through; }
+    .cal-pill.exam-pill {
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      font-weight: 800;
+    }
+    .cal-pill.rest-pill {
+      background: var(--rest-border);
+      color: var(--rest-text);
+    }
+
+    /* Lists (Rest days / Settings) */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .list-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-row-info { display: flex; flex-direction: column; gap: 2px; }
+    .list-row-title { font-weight: 700; font-size: 0.94rem; }
+    .list-row-sub { font-size: 0.8rem; color: var(--text-muted); }
+    .list-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .quick-dur-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .quick-dur-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .quick-dur-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-text); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font-size: 1.1rem; font-weight: 800; }
+    .modal-section {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    .modal-section h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; }
+
+    .session-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .session-item.done { opacity: 0.65; }
+    .session-item-main { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+    .session-item-main input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; cursor: pointer; }
+    .session-title { font-weight: 700; font-size: 0.88rem; }
+    .session-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .session-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+    .inline-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 2000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 700px) {
+      .container { padding: 10px; }
+      .cal-cell { min-height: 78px; padding: 4px; }
+      .cal-pill { font-size: 0.64rem; padding: 1px 4px; }
+      .cal-weekday { font-size: 0.68rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="app-title">
+        <h1>Klausurenplaner WS 26/27</h1>
+        <p>Luftfahrttechnik · THI · 7 Prüfungen im Januar 2027</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="themeToggleBtn" type="button">Dark Mode</button>
+        <button class="btn btn-primary" id="addExamTopBtn" type="button">+ Klausur</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview" type="button">Übersicht</button>
+      <button class="tab-btn" data-tab="calendar" type="button">Kalender</button>
+      <button class="tab-btn" data-tab="rest" type="button">Ruhetage</button>
+      <button class="tab-btn" data-tab="settings" type="button">Einstellungen / Export</button>
+    </nav>
+
+    <!-- ÜBERSICHT -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="section-header">
+        <h2>Meine Klausuren</h2>
+        <button class="btn btn-primary btn-sm" id="addExamBtn" type="button">+ Klausur hinzufügen</button>
+      </div>
+      <div class="exam-grid" id="examGrid"></div>
+    </section>
+
+    <!-- KALENDER -->
+    <section class="tab-panel" id="tab-calendar">
+      <div class="clipboard-bar" id="clipboardBar">
+        <span id="clipboardText"></span>
+        <div class="clipboard-controls">
+          <label class="clipboard-toggle">
+            <input type="checkbox" id="multiPasteToggle">
+            Mehrfach einfügen
+          </label>
+          <button class="btn btn-sm" id="clearClipboardBtn" type="button">Abbrechen (×)</button>
+        </div>
+      </div>
+
+      <div class="cal-toolbar">
+        <div class="cal-nav">
+          <button class="btn btn-sm" id="prevMonthBtn" type="button">‹</button>
+          <div class="cal-month-title" id="calMonthTitle"></div>
+          <button class="btn btn-sm" id="nextMonthBtn" type="button">›</button>
+          <button class="btn btn-sm" id="todayBtn" type="button">Heute</button>
+        </div>
+        <div class="inline-row">
+          <button class="btn btn-primary btn-sm" id="autoFillBtn" type="button">Lernplan automatisch füllen</button>
+        </div>
+      </div>
+
+      <div class="cal-legend" id="calLegend"></div>
+
+      <div class="calendar-wrap">
+        <div class="cal-weekdays">
+          <div class="cal-weekday">Mo</div>
+          <div class="cal-weekday">Di</div>
+          <div class="cal-weekday">Mi</div>
+          <div class="cal-weekday">Do</div>
+          <div class="cal-weekday">Fr</div>
+          <div class="cal-weekday">Sa</div>
+          <div class="cal-weekday">So</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </section>
+
+    <!-- RUHETAGE -->
+    <section class="tab-panel" id="tab-rest">
+      <div class="panel-card">
+        <h3 style="margin-bottom:10px;">Neuen Ruhetag hinzufügen</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="newRestDate">Datum</label>
+            <input type="date" id="newRestDate">
+          </div>
+          <div class="field">
+            <label for="newRestReason">Grund / Bezeichnung</label>
+            <input type="text" id="newRestReason" placeholder="z. B. Urlaub, Geburtstag, Weihnachten">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="addRestBtn" type="button">+ Ruhetag speichern</button>
+      </div>
+
+      <div class="panel-card">
+        <h3 style="margin-bottom:6px;">Geplante Ruhetage</h3>
+        <div id="restList"></div>
+      </div>
+    </section>
+
+    <!-- EINSTELLUNGEN / EXPORT -->
+    <section class="tab-panel" id="tab-settings">
+      <div class="panel-card">
+        <h3 style="margin-bottom:6px;">Backup & Synchronisation (iPad ↔ Windows)</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+          Alle Daten werden automatisch lokal in deinem Browser gespeichert. Über JSON-Export und -Import kannst du deinen Lernplan zwischen iPad und Windows übertragen oder sichern.
+        </p>
+        <div class="inline-row">
+          <button class="btn btn-primary" id="exportJsonBtn" type="button">JSON exportieren</button>
+          <button class="btn" id="importJsonBtn" type="button">JSON importieren</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none">
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3 style="margin-bottom:6px;">Darstellung & Zurücksetzen</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+          Setzt alle Klausuren, Lernsessions und Ruhetage auf die ursprünglichen Voreinstellungen (WS 26/27) zurück.
+        </p>
+        <button class="btn btn-danger" id="resetAllBtn" type="button">Auf Standard zurücksetzen</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAGES-MODAL -->
+  <div class="modal-backdrop" id="dayModalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="dayModalTitle">Tag bearbeiten</h3>
+        <button class="btn btn-sm" id="closeDayModalBtn" type="button">Schließen</button>
+      </div>
+
+      <div id="dayModalExams"></div>
+
+      <div class="modal-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h4 style="margin:0;">Ruhetag</h4>
+          <label class="clipboard-toggle">
+            <input type="checkbox" id="dayRestToggle">
+            Aktiv
+          </label>
+        </div>
+        <div id="dayRestControls" style="display:none;">
+          <div class="field">
+            <label for="dayRestReason">Bezeichnung</label>
+            <input type="text" id="dayRestReason" placeholder="z. B. Weihnachten, Urlaub">
+          </div>
+          <div class="inline-row">
+            <button class="btn btn-sm" id="saveRestBtn" type="button">Ruhetag speichern</button>
+            <button class="btn btn-sm" id="copyRestBtn" type="button">Ruhetag kopieren</button>
+          </div>
+          <div class="inline-row" style="margin-top:8px;">
+            <input type="date" id="dupRestTargetDate" style="padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--surface);">
+            <button class="btn btn-sm" id="dupRestBtn" type="button">Ruhetag auf Tag kopieren</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <h4 style="margin:0;">Lernsessions</h4>
+          <div class="inline-row">
+            <button class="btn btn-sm" id="copyDayBtn" type="button">Tag kopieren</button>
+            <button class="btn btn-primary btn-sm" id="pasteInModalBtn" type="button" style="display:none;">Hier einfügen</button>
+          </div>
+        </div>
+        <div id="daySessionsList"></div>
+
+        <div class="inline-row" id="dupDayRow" style="margin-top:6px; margin-bottom:10px; display:none;">
+          <input type="date" id="dupDayTargetDate" style="padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--surface);">
+          <button class="btn btn-sm" id="dupDayBtn" type="button">Ganzen Tag dorthin kopieren</button>
+        </div>
+
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:8px;">
+          <h4 id="sessionFormTitle" style="margin-bottom:8px;">Neue Lernsession</h4>
+          <div class="form-grid">
+            <div class="field">
+              <label for="sessionExamSelect">Fach</label>
+              <select id="sessionExamSelect"></select>
+            </div>
+            <div class="field">
+              <label for="sessionTopic">Thema (z. B. Übung 3)</label>
+              <input type="text" id="sessionTopic" placeholder="Thema / Kapitel">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="sessionHours">Stunden</label>
+              <input type="number" id="sessionHours" min="0" max="16" value="1">
+            </div>
+            <div class="field">
+              <label for="sessionMinutes">Minuten</label>
+              <input type="number" id="sessionMinutes" min="0" max="59" step="5" value="30">
+            </div>
+          </div>
+          <div class="quick-dur-row">
+            <button class="quick-dur-btn" data-mins="30" type="button">30 Min</button>
+            <button class="quick-dur-btn" data-mins="60" type="button">1 Std</button>
+            <button class="quick-dur-btn" data-mins="90" type="button">1,5 Std</button>
+            <button class="quick-dur-btn" data-mins="120" type="button">2 Std</button>
+            <button class="quick-dur-btn" data-mins="180" type="button">3 Std</button>
+          </div>
+          <div class="inline-row">
+            <button class="btn btn-primary btn-sm" id="saveSessionBtn" type="button">+ Session eintragen</button>
+            <button class="btn btn-sm" id="cancelSessionEditBtn" type="button" style="display:none;">Bearbeitung abbrechen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KLAUSUR-MODAL -->
+  <div class="modal-backdrop" id="examModalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="examModalTitle">Klausur hinzufügen</h3>
+        <button class="btn btn-sm" id="closeExamModalBtn" type="button">Schließen</button>
+      </div>
+      <div class="field">
+        <label for="examName">Fachname</label>
+        <input type="text" id="examName" placeholder="z. B. Festigkeitslehre">
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="examShortName">Kurzname (für Kalender)</label>
+          <input type="text" id="examShortName" placeholder="z. B. FL, Mathe 2">
+        </div>
+        <div class="field">
+          <label for="examColor">Farbe</label>
+          <input type="color" id="examColor" value="#2563eb" style="height:40px; padding:3px;">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="examDate">Datum</label>
+          <input type="date" id="examDate">
+        </div>
+        <div class="field">
+          <label for="examTime">Uhrzeit</label>
+          <input type="time" id="examTime" value="10:30">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="examDuration">Dauer</label>
+          <input type="text" id="examDuration" placeholder="z. B. 90 Min">
+        </div>
+        <div class="field">
+          <label for="examRooms">Räume</label>
+          <input type="text" id="examRooms" placeholder="z. B. D213, D214">
+        </div>
+      </div>
+      <div class="field">
+        <label for="examAids">Erlaubte Hilfsmittel</label>
+        <textarea id="examAids" rows="3" placeholder="z. B. Formelsammlung, nicht programmierbarer Taschenrechner (oder KEINE)"></textarea>
+      </div>
+      <div class="inline-row" style="justify-content:flex-end;">
+        <button class="btn" id="cancelExamBtn" type="button">Abbrechen</button>
+        <button class="btn btn-primary" id="saveExamBtn" type="button">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'klausurenplaner_ws2627_v2';
+
+    const DEFAULT_EXAMS = [
+      {
+        id: 'ex-fl',
+        name: 'Festigkeitslehre',
+        shortName: 'FL',
+        date: '2027-01-16',
+        time: '10:30',
+        duration: '90 Min',
+        rooms: 'D213, D214, D215, J201',
+        aids: 'Ausgedruckte THI FL Formelsammlung mit handschriftlichen Eintragungen, nicht programmierbarer Taschenrechner',
+        color: '#ef4444'
+      },
+      {
+        id: 'ex-lft1',
+        name: 'Luftfahrttechnik 1',
+        shortName: 'LFT 1',
+        date: '2027-01-19',
+        time: '13:00',
+        duration: '90 Min',
+        rooms: 'D201, D202, D212, D213',
+        aids: 'Formelsammlung wird ausgeteilt, nicht programmierbarer Taschenrechner ohne Grafik-, Differentiations- und Integrationsfähigkeiten',
+        color: '#3b82f6'
+      },
+      {
+        id: 'ex-sm',
+        name: 'Strömungsmechanik',
+        shortName: 'Ström.',
+        date: '2027-01-21',
+        time: '13:00',
+        duration: '90 Min',
+        rooms: 'D201, D212, J201',
+        aids: 'Formelsammlung gedruckt oder handgeschrieben, nicht programmierbarer Taschenrechner, Vorlesungsskript mit schriftlichen Ergänzungen, Vorlesungs- und Praktikumsunterlagen',
+        color: '#06b6d4'
+      },
+      {
+        id: 'ex-cad',
+        name: 'Methoden der Produktentwicklung und CAD',
+        shortName: 'MPE/CAD',
+        date: '2027-01-25',
+        time: '13:00',
+        duration: '90 Min',
+        rooms: 'C104',
+        aids: 'Tabellenbuch Metall / Hoischen',
+        color: '#8b5cf6'
+      },
+      {
+        id: 'ex-ma2',
+        name: 'Ingenieurmathematik 2',
+        shortName: 'Mathe 2',
+        date: '2027-01-26',
+        time: '08:00',
+        duration: '120 Min',
+        rooms: 'D213, D214, J201',
+        aids: 'KEINE',
+        color: '#f97316'
+      },
+      {
+        id: 'ex-get',
+        name: 'Grundlagen der Elektrotechnik und Elektronik',
+        shortName: 'GET',
+        date: '2027-01-29',
+        time: '10:30',
+        duration: '90 Min',
+        rooms: 'D201, D212, D213, D214, D215',
+        aids: 'Nicht programmierbarer Taschenrechner, schriftliche Unterlagen',
+        color: '#10b981'
+      },
+      {
+        id: 'ex-td',
+        name: 'Technische Thermodynamik Strömungsmaschinen',
+        shortName: 'Thermo/SM',
+        date: '2027-01-30',
+        time: '10:30',
+        duration: '90 Min',
+        rooms: 'L103, L106, L202',
+        aids: 'Ausdruck Tabellen, Formeln, Diagramme (TD-II-Soika) im Original, nicht programmierbarer Taschenrechner',
+        color: '#ec4899'
+      }
+    ];
+
+    const DEFAULT_REST_DAYS = {
+      '2026-12-24': 'Heiligabend',
+      '2026-12-25': '1. Weihnachtstag',
+      '2026-12-26': '2. Weihnachtstag',
+      '2026-12-31': 'Silvester',
+      '2027-01-01': 'Neujahr'
+    };
+
+    const MONTH_NAMES = [
+      'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+      'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+    ];
+    const WEEKDAYS_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+
+    let state = {
+      exams: [],
+      sessions: [],
+      restDays: {},
+      theme: 'light'
+    };
+
+    let calYear = 2026;
+    let calMonth = 11; // Dezember (0-basiert)
+    let activeDate = null;
+    let editingSessionId = null;
+    let editingExamId = null;
+    let clipboard = null; // { type: 'session' | 'day' | 'rest', data: ... }
+
+    // Helpers
+    function uid() {
+      return 'id-' + Math.random().toString(36).slice(2, 9) + '-' + Date.now().toString(36);
+    }
+
+    function pad(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function toDateStr(date) {
+      return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function todayStr() {
+      return toDateStr(new Date());
+    }
+
+    function addDaysStr(str, days) {
+      const d = parseLocalDate(str);
+      d.setDate(d.getDate() + days);
+      return toDateStr(d);
+    }
+
+    function diffDays(fromStr, toStr) {
+      const a = parseLocalDate(fromStr);
+      const b = parseLocalDate(toStr);
+      return Math.round((b - a) / 86400000);
+    }
+
+    function formatDateDE(str) {
+      const d = parseLocalDate(str);
+      return WEEKDAYS_SHORT[d.getDay()] + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
+    }
+
+    function formatDuration(mins) {
+      const m = Math.max(0, Number(mins) || 0);
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      if (h > 0 && rem > 0) return h + ' Std. ' + rem + ' Min.';
+      if (h > 0) return h + ' Std.';
+      return rem + ' Min.';
+    }
+
+    function formatDurationShort(mins) {
+      const m = Math.max(0, Number(mins) || 0);
+      const h = m / 60;
+      if (m >= 60) {
+        const txt = Number.isInteger(h) ? String(h) : h.toFixed(1).replace('.', ',');
+        return txt + 'h';
+      }
+      return m + 'm';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getExamById(id) {
+      return state.exams.find(e => e.id === id) || null;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage error:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.exams = Array.isArray(parsed.exams) ? parsed.exams : JSON.parse(JSON.stringify(DEFAULT_EXAMS));
+          state.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+          state.restDays = parsed.restDays && typeof parsed.restDays === 'object' ? parsed.restDays : { ...DEFAULT_REST_DAYS };
+          state.theme = parsed.theme === 'dark' ? 'dark' : 'light';
+        } else {
+          state.exams = JSON.parse(JSON.stringify(DEFAULT_EXAMS));
+          state.sessions = [];
+          state.restDays = { ...DEFAULT_REST_DAYS };
+          state.theme = 'light';
+        }
+      } catch (e) {
+        state.exams = JSON.parse(JSON.stringify(DEFAULT_EXAMS));
+        state.sessions = [];
+        state.restDays = { ...DEFAULT_REST_DAYS };
+        state.theme = 'light';
+      }
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+
+    // Rendering
+    function renderAll() {
+      renderKPIs();
+      renderExams();
+      renderCalendar();
+      renderRestList();
+      renderClipboardBar();
+    }
+
+    function renderKPIs() {
+      const today = todayStr();
+      const upcoming = state.exams
+        .map(e => ({ ...e, diff: diffDays(today, e.date) }))
+        .filter(e => e.diff >= 0)
+        .sort((a, b) => a.diff - b.diff);
+
+      const nextExam = upcoming[0];
+      const totalSessions = state.sessions.length;
+      const doneSessions = state.sessions.filter(s => s.done).length;
+      const totalMins = state.sessions.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+      const restCount = Object.keys(state.restDays).length;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Nächste Klausur</div>
+          <div class="kpi-value">${nextExam ? (nextExam.diff === 0 ? 'Heute!' : nextExam.diff + ' Tage') : '—'}</div>
+          <div class="kpi-sub">${nextExam ? escapeHtml(nextExam.shortName || nextExam.name) + ' · ' + formatDateDE(nextExam.date) : 'Keine offenen Klausuren'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Lernsessions</div>
+          <div class="kpi-value">${doneSessions} / ${totalSessions}</div>
+          <div class="kpi-sub">erledigt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Geplante Lernzeit</div>
+          <div class="kpi-value">${formatDurationShort(totalMins)}</div>
+          <div class="kpi-sub">${formatDuration(totalMins)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Ruhetage</div>
+          <div class="kpi-value">${restCount}</div>
+          <div class="kpi-sub">eingeplant</div>
+        </div>
+      `;
+    }
+
+    function renderExams() {
+      const today = todayStr();
+      const sorted = [...state.exams].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      const grid = document.getElementById('examGrid');
+
+      if (sorted.length === 0) {
+        grid.innerHTML = '<div class="panel-card">Noch keine Klausuren eingetragen.</div>';
+        return;
+      }
+
+      grid.innerHTML = sorted.map(ex => {
+        const diff = diffDays(today, ex.date);
+        let badgeCls = '';
+        let badgeTxt = '';
+        if (diff < 0) { badgeCls = 'done'; badgeTxt = 'Vorbei'; }
+        else if (diff === 0) { badgeCls = 'urgent'; badgeTxt = 'Heute!'; }
+        else if (diff <= 7) { badgeCls = 'urgent'; badgeTxt = 'In ' + diff + ' Tagen'; }
+        else { badgeTxt = 'In ' + diff + ' Tagen'; }
+
+        const exSessions = state.sessions.filter(s => s.examId === ex.id);
+        const exDone = exSessions.filter(s => s.done).length;
+        const pct = exSessions.length ? Math.round((exDone / exSessions.length) * 100) : 0;
+        const noAids = (ex.aids || '').trim().toUpperCase() === 'KEINE';
+
+        return `
+          <article class="exam-card" style="border-left-color:${escapeHtml(ex.color)}">
+            <div class="exam-card-top">
+              <div class="exam-name">
+                <span class="exam-short" style="background:${escapeHtml(ex.color)}">${escapeHtml(ex.shortName || ex.name)}</span>
+                ${escapeHtml(ex.name)}
+              </div>
+              <span class="countdown-badge ${badgeCls}">${badgeTxt}</span>
+            </div>
+            <div class="exam-meta">
+              <span>${formatDateDE(ex.date)} · ${escapeHtml(ex.time)} Uhr</span>
+              <span>${escapeHtml(ex.duration || '')}</span>
+              <span>Raum: ${escapeHtml(ex.rooms || '—')}</span>
+            </div>
+            <div class="exam-aids ${noAids ? 'none-aids' : ''}">
+              <strong>Hilfsmittel</strong>
+              ${escapeHtml(ex.aids || 'Keine Angabe')}
+            </div>
+            <div class="exam-progress-wrap">
+              Lernfortschritt: ${exDone}/${exSessions.length} Sessions (${pct}%)
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${pct}%; background:${escapeHtml(ex.color)}"></div>
+              </div>
+            </div>
+            <div class="exam-actions">
+              <button class="btn btn-sm" data-action="edit-exam" data-id="${escapeHtml(ex.id)}" type="button">Bearbeiten</button>
+              <button class="btn btn-danger btn-sm" data-action="delete-exam" data-id="${escapeHtml(ex.id)}" type="button">Löschen</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderClipboardBar() {
+      const bar = document.getElementById('clipboardBar');
+      const text = document.getElementById('clipboardText');
+      if (!clipboard) {
+        bar.classList.remove('show');
+        return;
+      }
+      bar.classList.add('show');
+      if (clipboard.type === 'session') {
+        const ex = getExamById(clipboard.data.examId);
+        text.textContent = 'Kopiert: Lernsession „' + (clipboard.data.topic || (ex ? ex.shortName : 'Lernen')) + '“ (' + formatDuration(clipboard.data.minutes) + ') – klicke auf „Einfügen“ an einem Tag.';
+      } else if (clipboard.type === 'day') {
+        text.textContent = 'Kopiert: Ganzer Tag (' + clipboard.data.length + ' Sessions) – klicke auf „Einfügen“ an einem Tag.';
+      } else if (clipboard.type === 'rest') {
+        text.textContent = 'Kopiert: Ruhetag „' + (clipboard.data.reason || 'Ruhetag') + '“ – klicke auf „Einfügen“ an einem Tag.';
+      }
+    }
+
+    function renderCalendar() {
+      document.getElementById('calMonthTitle').textContent = MONTH_NAMES[calMonth] + ' ' + calYear;
+
+      // Legend
+      document.getElementById('calLegend').innerHTML =
+        state.exams.map(ex => `
+          <span class="legend-item">
+            <span class="legend-dot" style="background:${escapeHtml(ex.color)}"></span>
+            ${escapeHtml(ex.shortName || ex.name)}
+          </span>
+        `).join('') +
+        `<span class="legend-item"><span class="legend-dot" style="background:var(--rest-border)"></span>Ruhetag</span>`;
+
+      const firstOfMonth = new Date(calYear, calMonth, 1);
+      const startWeekday = (firstOfMonth.getDay() + 6) % 7; // Mo = 0
+      const startDate = new Date(calYear, calMonth, 1 - startWeekday);
+      const today = todayStr();
+
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+        const dateStr = toDateStr(d);
+        const isOutside = d.getMonth() !== calMonth;
+        const isToday = dateStr === today;
+        const restReason = state.restDays[dateStr];
+        const dayExams = state.exams.filter(e => e.date === dateStr);
+        const daySessions = state.sessions.filter(s => s.date === dateStr);
+
+        let cls = 'cal-cell';
+        if (isOutside) cls += ' outside';
+        if (isToday) cls += ' is-today';
+        if (restReason !== undefined) cls += ' is-rest';
+
+        let pills = '';
+        if (restReason !== undefined) {
+          pills += `<span class="cal-pill rest-pill" title="${escapeHtml(restReason)}">${escapeHtml(restReason || 'Ruhetag')}</span>`;
+        }
+        dayExams.forEach(ex => {
+          pills += `<span class="cal-pill exam-pill" style="background:${escapeHtml(ex.color)}" title="Klausur: ${escapeHtml(ex.name)}">★ ${escapeHtml(ex.shortName || ex.name)}</span>`;
+        });
+        daySessions.forEach(s => {
+          const ex = getExamById(s.examId);
+          const color = ex ? ex.color : '#64748b';
+          const short = ex ? (ex.shortName || ex.name) : 'Fach';
+          pills += `<span class="cal-pill ${s.done ? 'done' : ''}" style="background:${escapeHtml(color)}" title="${escapeHtml(short + ': ' + (s.topic || ''))}">${escapeHtml(short)} · ${formatDurationShort(s.minutes)}</span>`;
+        });
+
+        html += `
+          <div class="${cls}" data-date="${dateStr}">
+            <div class="cal-cell-head">
+              <span class="cal-day-num">${d.getDate()}</span>
+              ${clipboard ? `<button class="cal-paste-btn" data-action="paste" data-date="${dateStr}" type="button">Einfügen</button>` : ''}
+            </div>
+            ${pills}
+          </div>
+        `;
+      }
+
+      document.getElementById('calGrid').innerHTML = html;
+    }
+
+    function renderRestList() {
+      const entries = Object.entries(state.restDays).sort((a, b) => a[0].localeCompare(b[0]));
+      const container = document.getElementById('restList');
+      if (entries.length === 0) {
+        container.innerHTML = '<p style="font-size:0.86rem; color:var(--text-muted);">Keine Ruhetage eingetragen.</p>';
+        return;
+      }
+      container.innerHTML = entries.map(([dateStr, reason]) => `
+        <div class="list-row">
+          <div class="list-row-info">
+            <span class="list-row-title">${escapeHtml(reason || 'Ruhetag')}</span>
+            <span class="list-row-sub">${formatDateDE(dateStr)}</span>
+          </div>
+          <div class="list-row-actions">
+            <button class="btn btn-sm" data-action="copy-rest-list" data-date="${dateStr}" type="button">Kopieren</button>
+            <button class="btn btn-sm" data-action="open-day" data-date="${dateStr}" type="button">Öffnen</button>
+            <button class="btn btn-danger btn-sm" data-action="delete-rest" data-date="${dateStr}" type="button">Entfernen</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Paste logic
+    function pasteClipboardToDate(targetDate) {
+      if (!clipboard) return;
+      if (clipboard.type === 'session') {
+        state.sessions.push({
+          ...clipboard.data,
+          id: uid(),
+          date: targetDate,
+          done: false
+        });
+        showToast('Lernsession am ' + formatDateDE(targetDate) + ' eingefügt.');
+      } else if (clipboard.type === 'day') {
+        clipboard.data.forEach(s => {
+          state.sessions.push({
+            ...s,
+            id: uid(),
+            date: targetDate,
+            done: false
+          });
+        });
+        showToast(clipboard.data.length + ' Sessions am ' + formatDateDE(targetDate) + ' eingefügt.');
+      } else if (clipboard.type === 'rest') {
+        state.restDays[targetDate] = clipboard.data.reason || 'Ruhetag';
+        showToast('Ruhetag am ' + formatDateDE(targetDate) + ' eingefügt.');
+      }
+
+      const multi = document.getElementById('multiPasteToggle').checked;
+      if (!multi) {
+        clipboard = null;
+      }
+      saveState();
+      renderAll();
+      if (activeDate === targetDate) {
+        openDayModal(targetDate);
+      }
+    }
+
+    // Day Modal
+    function openDayModal(dateStr) {
+      activeDate = dateStr;
+      editingSessionId = null;
+      document.getElementById('dayModalTitle').textContent = formatDateDE(dateStr);
+
+      // Exams on this day
+      const dayExams = state.exams.filter(e => e.date === dateStr);
+      const exEl = document.getElementById('dayModalExams');
+      exEl.innerHTML = dayExams.map(ex => `
+        <div class="exam-aids" style="border-left:4px solid ${escapeHtml(ex.color)}; margin-bottom:8px;">
+          <strong>Klausur um ${escapeHtml(ex.time)} Uhr (${escapeHtml(ex.duration || '')}) · ${escapeHtml(ex.rooms || '')}</strong>
+          <div style="font-weight:700;">${escapeHtml(ex.name)}</div>
+          <div style="font-size:0.78rem; margin-top:2px;">Hilfsmittel: ${escapeHtml(ex.aids || '—')}</div>
+        </div>
+      `).join('');
+
+      // Rest day controls
+      const isRest = state.restDays[dateStr] !== undefined;
+      document.getElementById('dayRestToggle').checked = isRest;
+      document.getElementById('dayRestControls').style.display = isRest ? 'block' : 'none';
+      document.getElementById('dayRestReason').value = isRest ? state.restDays[dateStr] : '';
+      document.getElementById('dupRestTargetDate').value = addDaysStr(dateStr, 1);
+      document.getElementById('dupDayTargetDate').value = addDaysStr(dateStr, 1);
+
+      // Paste button in modal
+      document.getElementById('pasteInModalBtn').style.display = clipboard ? 'inline-flex' : 'none';
+
+      // Exam select dropdown
+      const sel = document.getElementById('sessionExamSelect');
+      sel.innerHTML = state.exams.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.shortName || e.name)} – ${escapeHtml(e.name)}</option>`).join('');
+
+      resetSessionForm();
+      renderDaySessions();
+      document.getElementById('dayModalBackdrop').classList.add('show');
+    }
+
+    function renderDaySessions() {
+      const list = document.getElementById('daySessionsList');
+      const daySessions = state.sessions.filter(s => s.date === activeDate);
+      document.getElementById('dupDayRow').style.display = daySessions.length > 0 ? 'flex' : 'none';
+
+      if (daySessions.length === 0) {
+        list.innerHTML = '<p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px;">Keine Lernsessions an diesem Tag.</p>';
+        return;
+      }
+
+      list.innerHTML = daySessions.map(s => {
+        const ex = getExamById(s.examId);
+        const color = ex ? ex.color : '#64748b';
+        const label = ex ? (ex.shortName || ex.name) : 'Fach';
+        return `
+          <div class="session-item ${s.done ? 'done' : ''}" style="border-left-color:${escapeHtml(color)}">
+            <div class="session-item-main">
+              <input type="checkbox" ${s.done ? 'checked' : ''} data-action="toggle-session" data-id="${escapeHtml(s.id)}">
+              <div>
+                <div class="session-title">${escapeHtml(label)}${s.topic ? ' · ' + escapeHtml(s.topic) : ''}</div>
+                <div class="session-sub">${formatDuration(s.minutes)}</div>
+              </div>
+            </div>
+            <div class="session-actions">
+              <button class="btn btn-sm btn-icon" data-action="copy-session" data-id="${escapeHtml(s.id)}" title="Kopieren" type="button">Kop.</button>
+              <button class="btn btn-sm btn-icon" data-action="edit-session" data-id="${escapeHtml(s.id)}" title="Bearbeiten" type="button">Bearb.</button>
+              <button class="btn btn-danger btn-sm btn-icon" data-action="delete-session" data-id="${escapeHtml(s.id)}" title="Löschen" type="button">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetSessionForm() {
+      editingSessionId = null;
+      document.getElementById('sessionFormTitle').textContent = 'Neue Lernsession';
+      document.getElementById('saveSessionBtn').textContent = '+ Session eintragen';
+      document.getElementById('cancelSessionEditBtn').style.display = 'none';
+      document.getElementById('sessionTopic').value = '';
+      document.getElementById('sessionHours').value = 1;
+      document.getElementById('sessionMinutes').value = 30;
+    }
+
+    // Exam Modal
+    function openExamModal(examId) {
+      editingExamId = examId || null;
+      if (editingExamId) {
+        const ex = getExamById(editingExamId);
+        if (!ex) return;
+        document.getElementById('examModalTitle').textContent = 'Klausur bearbeiten';
+        document.getElementById('examName').value = ex.name || '';
+        document.getElementById('examShortName').value = ex.shortName || '';
+        document.getElementById('examColor').value = ex.color || '#2563eb';
+        document.getElementById('examDate').value = ex.date || '';
+        document.getElementById('examTime').value = ex.time || '10:30';
+        document.getElementById('examDuration').value = ex.duration || '90 Min';
+        document.getElementById('examRooms').value = ex.rooms || '';
+        document.getElementById('examAids').value = ex.aids || '';
+      } else {
+        document.getElementById('examModalTitle').textContent = 'Klausur hinzufügen';
+        document.getElementById('examName').value = '';
+        document.getElementById('examShortName').value = '';
+        document.getElementById('examColor').value = '#2563eb';
+        document.getElementById('examDate').value = '2027-01-20';
+        document.getElementById('examTime').value = '10:30';
+        document.getElementById('examDuration').value = '90 Min';
+        document.getElementById('examRooms').value = '';
+        document.getElementById('examAids').value = '';
+      }
+      document.getElementById('examModalBackdrop').classList.add('show');
+    }
+
+    // Auto-Fill
+    function autoFillPlan() {
+      const today = todayStr();
+      const sortedExams = [...state.exams].sort((a, b) => a.date.localeCompare(b.date));
+      if (sortedExams.length === 0) return;
+
+      const lastExamDate = sortedExams[sortedExams.length - 1].date;
+      const freeDays = [];
+      let cursor = today;
+      while (cursor < lastExamDate) {
+        if (state.restDays[cursor] === undefined) {
+          freeDays.push(cursor);
+        }
+        cursor = addDaysStr(cursor, 1);
+      }
+
+      if (freeDays.length === 0) {
+        showToast('Keine freien Tage vor den Klausuren gefunden.');
+        return;
+      }
+
+      let added = 0;
+      freeDays.forEach((day, idx) => {
+        const already = state.sessions.some(s => s.date === day);
+        if (already) return;
+        const candidates = sortedExams.filter(e => e.date > day);
+        if (candidates.length === 0) return;
+        const exam = candidates[idx % Math.min(3, candidates.length)];
+        state.sessions.push({
+          id: uid(),
+          date: day,
+          examId: exam.id,
+          topic: 'Wiederholung & Übungen',
+          minutes: 90,
+          done: false
+        });
+        added++;
+      });
+
+      saveState();
+      renderAll();
+      showToast(added + ' Lernsessions automatisch ergänzt.');
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    });
+
+    document.getElementById('addExamTopBtn').addEventListener('click', () => openExamModal(null));
+    document.getElementById('addExamBtn').addEventListener('click', () => openExamModal(null));
+
+    document.getElementById('examGrid').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.action === 'edit-exam') {
+        openExamModal(id);
+      } else if (btn.dataset.action === 'delete-exam') {
+        if (confirm('Diese Klausur und ihre zugeordneten Lernsessions wirklich löschen?')) {
+          state.exams = state.exams.filter(x => x.id !== id);
+          state.sessions = state.sessions.filter(s => s.examId !== id);
+          saveState();
+          renderAll();
+          showToast('Klausur gelöscht.');
+        }
+      }
+    });
+
+    // Calendar navigation
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      renderCalendar();
+    });
+
+    document.getElementById('autoFillBtn').addEventListener('click', autoFillPlan);
+    document.getElementById('clearClipboardBtn').addEventListener('click', () => {
+      clipboard = null;
+      renderClipboardBar();
+      renderCalendar();
+    });
+
+    document.getElementById('calGrid').addEventListener('click', e => {
+      const pasteBtn = e.target.closest('button[data-action="paste"]');
+      if (pasteBtn) {
+        e.stopPropagation();
+        pasteClipboardToDate(pasteBtn.dataset.date);
+        return;
+      }
+      const cell = e.target.closest('.cal-cell');
+      if (cell) {
+        openDayModal(cell.dataset.date);
+      }
+    });
+
+    // Escape cancels clipboard or closes modals
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('examModalBackdrop').classList.contains('show')) {
+          document.getElementById('examModalBackdrop').classList.remove('show');
+        } else if (document.getElementById('dayModalBackdrop').classList.contains('show')) {
+          document.getElementById('dayModalBackdrop').classList.remove('show');
+        } else if (clipboard) {
+          clipboard = null;
+          renderClipboardBar();
+          renderCalendar();
+          showToast('Zwischenablage geleert.');
+        }
+      }
+    });
+
+    // Day Modal actions
+    document.getElementById('closeDayModalBtn').addEventListener('click', () => {
+      document.getElementById('dayModalBackdrop').classList.remove('show');
+    });
+    document.getElementById('dayModalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'dayModalBackdrop') {
+        document.getElementById('dayModalBackdrop').classList.remove('show');
+      }
+    });
+
+    document.getElementById('dayRestToggle').addEventListener('change', e => {
+      if (!activeDate) return;
+      if (e.target.checked) {
+        state.restDays[activeDate] = document.getElementById('dayRestReason').value.trim() || 'Ruhetag';
+        document.getElementById('dayRestControls').style.display = 'block';
+      } else {
+        delete state.restDays[activeDate];
+        document.getElementById('dayRestControls').style.display = 'none';
+      }
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('saveRestBtn').addEventListener('click', () => {
+      if (!activeDate) return;
+      state.restDays[activeDate] = document.getElementById('dayRestReason').value.trim() || 'Ruhetag';
+      saveState();
+      renderAll();
+      showToast('Ruhetag gespeichert.');
+    });
+
+    document.getElementById('copyRestBtn').addEventListener('click', () => {
+      if (!activeDate) return;
+      clipboard = { type: 'rest', data: { reason: state.restDays[activeDate] || 'Ruhetag' } };
+      renderClipboardBar();
+      renderCalendar();
+      document.getElementById('pasteInModalBtn').style.display = 'inline-flex';
+      showToast('Ruhetag kopiert.');
+    });
+
+    document.getElementById('dupRestBtn').addEventListener('click', () => {
+      const target = document.getElementById('dupRestTargetDate').value;
+      if (!target || !activeDate) return;
+      state.restDays[target] = document.getElementById('dayRestReason').value.trim() || state.restDays[activeDate] || 'Ruhetag';
+      saveState();
+      renderAll();
+      showToast('Ruhetag auf ' + formatDateDE(target) + ' kopiert.');
+    });
+
+    document.getElementById('copyDayBtn').addEventListener('click', () => {
+      const daySessions = state.sessions.filter(s => s.date === activeDate);
+      if (daySessions.length === 0) {
+        showToast('An diesem Tag gibt es keine Sessions zum Kopieren.');
+        return;
+      }
+      clipboard = { type: 'day', data: daySessions.map(s => ({ examId: s.examId, topic: s.topic, minutes: s.minutes })) };
+      renderClipboardBar();
+      renderCalendar();
+      document.getElementById('pasteInModalBtn').style.display = 'inline-flex';
+      showToast('Tag kopiert (' + daySessions.length + ' Sessions).');
+    });
+
+    document.getElementById('pasteInModalBtn').addEventListener('click', () => {
+      if (activeDate) pasteClipboardToDate(activeDate);
+    });
+
+    document.getElementById('dupDayBtn').addEventListener('click', () => {
+      const target = document.getElementById('dupDayTargetDate').value;
+      const daySessions = state.sessions.filter(s => s.date === activeDate);
+      if (!target || daySessions.length === 0) return;
+      daySessions.forEach(s => {
+        state.sessions.push({ id: uid(), date: target, examId: s.examId, topic: s.topic, minutes: s.minutes, done: false });
+      });
+      saveState();
+      renderAll();
+      showToast('Tag auf ' + formatDateDE(target) + ' kopiert.');
+    });
+
+    document.querySelectorAll('.quick-dur-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mins = Number(btn.dataset.mins);
+        document.getElementById('sessionHours').value = Math.floor(mins / 60);
+        document.getElementById('sessionMinutes').value = mins % 60;
+      });
+    });
+
+    document.getElementById('saveSessionBtn').addEventListener('click', () => {
+      if (!activeDate) return;
+      const examId = document.getElementById('sessionExamSelect').value;
+      const topic = document.getElementById('sessionTopic').value.trim();
+      const h = Math.max(0, Number(document.getElementById('sessionHours').value) || 0);
+      const m = Math.max(0, Number(document.getElementById('sessionMinutes').value) || 0);
+      const totalMins = h * 60 + m;
+      if (!examId || totalMins <= 0) {
+        showToast('Bitte Fach und eine Dauer > 0 Minuten angeben.');
+        return;
+      }
+
+      if (editingSessionId) {
+        const s = state.sessions.find(x => x.id === editingSessionId);
+        if (s) {
+          s.examId = examId;
+          s.topic = topic;
+          s.minutes = totalMins;
+        }
+        showToast('Session aktualisiert.');
+      } else {
+        state.sessions.push({ id: uid(), date: activeDate, examId, topic, minutes: totalMins, done: false });
+        showToast('Session hinzugefügt.');
+      }
+      saveState();
+      resetSessionForm();
+      renderDaySessions();
+      renderAll();
+    });
+
+    document.getElementById('cancelSessionEditBtn').addEventListener('click', resetSessionForm);
+
+    document.getElementById('daySessionsList').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+
+      if (btn.dataset.action === 'copy-session') {
+        clipboard = { type: 'session', data: { examId: s.examId, topic: s.topic, minutes: s.minutes } };
+        renderClipboardBar();
+        renderCalendar();
+        document.getElementById('pasteInModalBtn').style.display = 'inline-flex';
+        showToast('Session kopiert.');
+      } else if (btn.dataset.action === 'edit-session') {
+        editingSessionId = s.id;
+        document.getElementById('sessionFormTitle').textContent = 'Session bearbeiten';
+        document.getElementById('saveSessionBtn').textContent = 'Änderungen speichern';
+        document.getElementById('cancelSessionEditBtn').style.display = 'inline-flex';
+        document.getElementById('sessionExamSelect').value = s.examId;
+        document.getElementById('sessionTopic').value = s.topic || '';
+        document.getElementById('sessionHours').value = Math.floor(s.minutes / 60);
+        document.getElementById('sessionMinutes').value = s.minutes % 60;
+      } else if (btn.dataset.action === 'delete-session') {
+        state.sessions = state.sessions.filter(x => x.id !== id);
+        saveState();
+        renderDaySessions();
+        renderAll();
+      }
+    });
+
+    document.getElementById('daySessionsList').addEventListener('change', e => {
+      if (e.target.dataset.action === 'toggle-session') {
+        const s = state.sessions.find(x => x.id === e.target.dataset.id);
+        if (s) {
+          s.done = e.target.checked;
+          saveState();
+          renderDaySessions();
+          renderAll();
+        }
+      }
+    });
+
+    // Exam Modal actions
+    document.getElementById('closeExamModalBtn').addEventListener('click', () => {
+      document.getElementById('examModalBackdrop').classList.remove('show');
+    });
+    document.getElementById('cancelExamBtn').addEventListener('click', () => {
+      document.getElementById('examModalBackdrop').classList.remove('show');
+    });
+    document.getElementById('saveExamBtn').addEventListener('click', () => {
+      const name = document.getElementById('examName').value.trim();
+      const date = document.getElementById('examDate').value;
+      if (!name || !date) {
+        showToast('Bitte Fachname und Datum angeben.');
+        return;
+      }
+      const data = {
+        name,
+        shortName: document.getElementById('examShortName').value.trim() || name.slice(0, 8),
+        color: document.getElementById('examColor').value || '#2563eb',
+        date,
+        time: document.getElementById('examTime').value || '10:30',
+        duration: document.getElementById('examDuration').value.trim() || '90 Min',
+        rooms: document.getElementById('examRooms').value.trim(),
+        aids: document.getElementById('examAids').value.trim() || 'Keine Angabe'
+      };
+      if (editingExamId) {
+        const ex = getExamById(editingExamId);
+        if (ex) Object.assign(ex, data);
+        showToast('Klausur aktualisiert.');
+      } else {
+        state.exams.push({ id: uid(), ...data });
+        showToast('Klausur hinzugefügt.');
+      }
+      saveState();
+      renderAll();
+      document.getElementById('examModalBackdrop').classList.remove('show');
+    });
+
+    // Rest tab actions
+    document.getElementById('addRestBtn').addEventListener('click', () => {
+      const date = document.getElementById('newRestDate').value;
+      const reason = document.getElementById('newRestReason').value.trim() || 'Ruhetag';
+      if (!date) {
+        showToast('Bitte ein Datum wählen.');
+        return;
+      }
+      state.restDays[date] = reason;
+      document.getElementById('newRestReason').value = '';
+      saveState();
+      renderAll();
+      showToast('Ruhetag hinzugefügt.');
+    });
+
+    document.getElementById('restList').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const date = btn.dataset.date;
+      if (btn.dataset.action === 'copy-rest-list') {
+        clipboard = { type: 'rest', data: { reason: state.restDays[date] || 'Ruhetag' } };
+        renderClipboardBar();
+        renderCalendar();
+        document.querySelector('.tab-btn[data-tab="calendar"]').click();
+        showToast('Ruhetag kopiert – wähle einen Tag im Kalender.');
+      } else if (btn.dataset.action === 'open-day') {
+        openDayModal(date);
+      } else if (btn.dataset.action === 'delete-rest') {
+        delete state.restDays[date];
+        saveState();
+        renderAll();
+        showToast('Ruhetag entfernt.');
+      }
+    });
+
+    // Settings: Export / Import / Reset
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'klausurenplaner-backup-' + todayStr() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON-Backup heruntergeladen.');
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      document.getElementById('importFileInput').click();
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.exams)) throw new Error('Ungültiges Format');
+          state.exams = parsed.exams;
+          state.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+          state.restDays = parsed.restDays && typeof parsed.restDays === 'object' ? parsed.restDays : {};
+          if (parsed.theme === 'dark' || parsed.theme === 'light') state.theme = parsed.theme;
+          applyTheme();
+          saveState();
+          renderAll();
+          showToast('Backup erfolgreich importiert.');
+        } catch (err) {
+          showToast('Fehler beim Import: Ungültige JSON-Datei.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (confirm('Wirklich alle Daten auf die ursprünglichen WS 26/27 Standardwerte zurücksetzen?')) {
+        state.exams = JSON.parse(JSON.stringify(DEFAULT_EXAMS));
+        state.sessions = [];
+        state.restDays = { ...DEFAULT_REST_DAYS };
+        clipboard = null;
+        saveState();
+        renderAll();
+        showToast('Auf Standard zurückgesetzt.');
+      }
+    });
+
+    // Init
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
